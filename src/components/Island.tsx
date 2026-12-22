@@ -66,7 +66,8 @@ export function Island() {
 	const ambientCount = ctl.entries.filter((e) => e.view.ambient).length;
 	// In the taskbar with nothing going on, the ambient bubbles stand on their own: no empty button beside them.
 	const bare = v.docked && mode === "idle" && ambientCount > 0;
-	const shape = geometry(v, look, mode, bigSize, primary);
+	const scaledSize = bigSize ? { width: Math.round(bigSize.width * look.scale / 100), height: Math.round(bigSize.height * look.scale / 100) } : bigSize;
+	const shape = geometry(v, look, mode, scaledSize, primary);
 	const g = bare ? { ...shape, width: 0 } : shape;
 	const big = mode === "expanded" || mode === "peek";
 	// Above the resting island: big panels and alerts get the raised shadow and the livelier spring.
