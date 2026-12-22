@@ -329,6 +329,20 @@ export const appearanceSettings = {
 		description: "appearance.tabStyle.desc",
 		default: "tabs" as "tabs" | "dots",
 	} as SettingDef<"tabs" | "dots">,
+	/** Body opacity of the open island, percent (40-100). Editable in settings.json. */
+	opacity: {
+		key: "appearance.opacity",
+		label: "appearance.opacity.label",
+		description: "appearance.opacity.desc",
+		default: 100,
+	} satisfies SettingDef<number>,
+	/** Scale of the open island, percent (70-120). Editable in settings.json. */
+	scale: {
+		key: "appearance.scale",
+		label: "appearance.scale.label",
+		description: "appearance.scale.desc",
+		default: 100,
+	} satisfies SettingDef<number>,
 	idleClock: {
 		key: "appearance.idleClock",
 		label: "appearance.idleClock.label",
