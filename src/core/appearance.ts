@@ -30,6 +30,7 @@ export const BORDER_PRESETS: BorderPreset[] = [
 	{ id: "claude", name: "appearance.preset.claude", colors: ["#D97757", "#F2B880"] },
 	{ id: "neon", name: "appearance.preset.neon", colors: ["#FF00CC", "#3333FF"] },
 	{ id: "mono", name: "appearance.preset.mono", colors: ["#FFFFFF", "#6E6E73"] },
+	{ id: "purple", name: "appearance.preset.purple", colors: ["#A855F7", "#6D28D9"] },
 ];
 
 /** Colors offered for the custom two-color gradient. */
@@ -61,6 +62,10 @@ export interface Appearance {
 	/** Frosted glass: the desktop behind the island shows through, blurred. */
 	glass: GlassLevel;
 	idleClock: boolean;
+	/** Body opacity percent, 40-100. */
+	opacity: number;
+	/** Open-island scale percent, 70-120. */
+	scale: number;
 }
 
 export function borderColors(border: string, custom: string[]): string[] {
@@ -82,6 +87,8 @@ export function useAppearance(): Appearance {
 		glow: readSetting(s, appearanceSettings.glow),
 		glass: glassLevel(readSetting(s, appearanceSettings.glass)),
 		idleClock: readSetting(s, appearanceSettings.idleClock),
+		opacity: Math.min(100, Math.max(40, Number(readSetting(s, appearanceSettings.opacity)) || 100)),
+		scale: Math.min(120, Math.max(70, Number(readSetting(s, appearanceSettings.scale)) || 100)),
 	};
 }
 
