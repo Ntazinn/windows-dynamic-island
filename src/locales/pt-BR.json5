@@ -671,6 +671,7 @@
       claude: "Claude",
       neon: "Neon",
       mono: "Prata",
+      purple: "Roxo",
       custom: "Personalizada",
     },
     custom: {
@@ -699,6 +700,14 @@
       subtle: "Suave",
       moderate: "Moderado",
       strong: "Forte",
+    },
+    opacity: {
+      label: "Opacidade da ilha",
+      desc: "O quanto o corpo da ilha é sólido, de 40 a 100 por cento. Editável no settings.json.",
+    },
+    scale: {
+      label: "Tamanho da ilha aberta",
+      desc: "Escala da ilha aberta, de 70 a 120 por cento. Editável no settings.json.",
     },
     idleClock: {
       label: "Relógio em repouso",
