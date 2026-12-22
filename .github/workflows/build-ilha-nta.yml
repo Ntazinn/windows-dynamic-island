@@ -1,0 +1,76 @@
+name: Build Ilha NTA
+
+# Prova de build / build da nossa ilha (fork da Dynamic Island for Windows,
+# GPL-3.0-or-later) em maquina Windows do GitHub Actions.
+# Gera apenas o artefato portatil (exe + marcador .portable), sem instalador,
+# sem assinatura e sem publicar release. Nada aqui instala em nenhum PC.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag ou branch para compilar (base aprovada: v0.7.0)"
+        type: string
+        default: "v0.7.0"
+  push:
+    branches: ["ilha-nta", "ilha-nta/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ilha-nta-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - uses: oven-sh/setup-bun@v2
+
+      # Toolchain fixada em src-tauri/rust-toolchain.toml (mesmo passo do
+      # workflow oficial de check/release do projeto).
+      - name: Install Rust
+        working-directory: src-tauri
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ilha-nta
+          workspaces: src-tauri -> target
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Tauri versions in sync
+        run: bun scripts/check-tauri-versions.ts
+
+      # Sem bundle e sem assinatura: so o executavel portatil.
+      # tauri.nosign.conf.json desliga os artefatos do updater (que exigiriam
+      # a chave privada do projeto original, que nao temos nem devemos ter).
+      - name: Build portable exe
+        run: bun tauri build --no-bundle --config src-tauri/tauri.nosign.conf.json
+
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $dir = "portable/Ilha NTA"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item src-tauri/target/release/dynamic-island.exe $dir
+          New-Item -ItemType File "$dir/.portable" | Out-Null
+          Copy-Item LICENSE $dir
+          $zip = "Ilha.NTA_${version}_x64-portable.zip"
+          Compress-Archive -Path $dir -DestinationPath $zip
+          "ZIP=$zip" >> $env:GITHUB_ENV
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ilha-nta-${{ env.VERSION }}-x64-portable
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
