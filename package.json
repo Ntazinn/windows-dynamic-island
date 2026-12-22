@@ -9,7 +9,7 @@
 		"build": "tsc -b && vite build",
 		"lint": "biome check --error-on-warnings .",
 		"lint:fix": "biome check --write .",
-		"tauri": "tauri",
+		"tauri": "bun scripts/tauri.ts",
 		"app:dev": "tauri dev",
 		"app:build": "tauri build",
 		"app:build:local": "tauri build --config src-tauri/tauri.nosign.conf.json",
