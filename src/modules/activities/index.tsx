@@ -46,6 +46,8 @@ export const activitiesModule: IslandModule = {
 		const settings = useSettings();
 
 		const shown = (a: Activity) => {
+			// A permission alert always shows: it is the point of the file.
+			if (a.source === "permission") return true;
 			if (a.source === "ask") return askEnabledIn(settings);
 			const owner = MODULE_SOURCES[a.source];
 			if (owner) return readSetting(settings, moduleEnabled({ id: owner, title: "activities.title" }));
@@ -92,6 +94,9 @@ export const activitiesModule: IslandModule = {
 				: undefined,
 			// Alerts that ask for it (notifications, low battery, "Claude answered") open the island.
 			activityKey: alert?.expand ? `${alert.id}:${alert.updatedAt}` : undefined,
+			// A pending permission request: opening the island lands here.
+			// Alert only — approving stays in the official card.
+			attention: alert?.source === "permission",
 		};
 	},
 };

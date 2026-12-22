@@ -3,6 +3,8 @@ import { SectionLabel } from "../../../components/ui/text";
 import { providerAction } from "../../../core/bridge";
 import { cn } from "../../../core/cn";
 import { useLocale, useT } from "../../../core/i18n";
+import { useSetting } from "../../../core/settings";
+import { systemMonitorSettings } from "../settings";
 import { levelColor, MONITOR_PROVIDER, type MonitorState, NETWORK_BLUE } from "../types";
 import { Sparkline } from "./Sparkline";
 
@@ -13,7 +15,11 @@ export function formatGb(bytes: number, locale: string) {
 	return `${new Intl.NumberFormat(locale, { maximumFractionDigits: gb >= 10 ? 0 : 1 }).format(gb)} GB`;
 }
 
-export function formatRate(bytesPerSec: number, locale: string) {
+export function formatRate(bytesPerSec: number, locale: string, fixedMb = true) {
+	if (fixedMb) {
+		const mb = bytesPerSec / 1024 ** 2;
+		return `${new Intl.NumberFormat(locale, { maximumFractionDigits: mb >= 100 ? 0 : 2 }).format(mb)} MB/s`;
+	}
 	const units = ["B/s", "KB/s", "MB/s", "GB/s"];
 	let v = bytesPerSec;
 	let u = 0;
@@ -28,6 +34,7 @@ export function formatRate(bytesPerSec: number, locale: string) {
 export function MonitorPanel({ state }: { state: MonitorState | undefined }) {
 	const t = useT();
 	const locale = useLocale();
+	const networkMb = useSetting(systemMonitorSettings.networkMb);
 
 	// While the panel is open the backend publishes every sample.
 	useEffect(() => {
@@ -74,8 +81,8 @@ export function MonitorPanel({ state }: { state: MonitorState | undefined }) {
 			/>
 			<Tile
 				label={t("monitor.network")}
-				value={`↓ ${formatRate(state.down ?? 0, locale)}`}
-				detail={`↑ ${formatRate(state.up ?? 0, locale)}`}
+				value={`↓ ${formatRate(state.down ?? 0, locale, networkMb)}`}
+				detail={`↑ ${formatRate(state.up ?? 0, locale, networkMb)}`}
 				color={NETWORK_BLUE}
 				small
 				chart={<Sparkline values={state.history.down} color={NETWORK_BLUE} />}

@@ -608,6 +608,8 @@ export type MessageKey =
 	| "monitor.showBubble.desc"
 	| "monitor.alerts.label"
 	| "monitor.alerts.desc"
+	| "monitor.networkMb.label"
+	| "monitor.networkMb.desc"
 	| "clock.title"
 	| "clock.today"
 	| "clock.prev"

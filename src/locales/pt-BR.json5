@@ -703,11 +703,11 @@
     },
     opacity: {
       label: "Opacidade da ilha",
-      desc: "O quanto o corpo da ilha é sólido, de 40 a 100 por cento. Editável no settings.json.",
+      desc: "O quanto o corpo da ilha é sólido, de 40 a 100 por cento.",
     },
     scale: {
       label: "Tamanho da ilha aberta",
-      desc: "Escala da ilha aberta, de 70 a 120 por cento. Editável no settings.json.",
+      desc: "Escala da ilha aberta, de 70 a 120 por cento.",
     },
     idleClock: {
       label: "Relógio em repouso",
@@ -911,6 +911,10 @@
     alerts: {
       label: "Alertas",
       desc: "Avisa quando a CPU ou a memória ficam no limite por 30 segundos e diz qual app está por trás.",
+    },
+    networkMb: {
+      label: "Rede em MB/s",
+      desc: "Mostra a velocidade da rede sempre em MB/s. Desligado, escala por B/s, KB/s, MB/s e GB/s.",
     },
   },
 

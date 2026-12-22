@@ -77,9 +77,19 @@ fn route(activities: &Activities, req: &Request, body: &str) -> (u16, Option<Val
                 Err(e) => return (400, Some(json!({ "error": format!("invalid JSON: {e}") }))),
             };
             match to_activity(request, path == "/notify") {
-                Some(activity) => {
+                Some((activity, module)) => {
                     let id = activity.id.clone();
+                    let expand = activity.expand;
                     activities.upsert(activity);
+                    // A notification can aim at a module: open the island on
+                    // that tab instead of only peeking the alert. Unknown or
+                    // disabled module ids are ignored by the frontend, and
+                    // without `module` nothing changes.
+                    if expand {
+                        if let Some(module) = module {
+                            activities.open_module(&module);
+                        }
+                    }
                     (200, Some(json!({ "id": id })))
                 }
                 None => (
@@ -174,9 +184,12 @@ struct ActivityRequest {
     style: Option<String>,
     expand: Option<bool>,
     source: Option<String>,
+    /// Module tab to open when the notification expands: a built-in module
+    /// id (e.g. "music") or a plugin module ("plugin:<plugin>:<module>").
+    module: Option<String>,
 }
 
-fn to_activity(r: ActivityRequest, notify: bool) -> Option<Activity> {
+fn to_activity(r: ActivityRequest, notify: bool) -> Option<(Activity, Option<String>)> {
     let progress = r
         .progress
         .filter(|p| p.is_finite())
@@ -190,30 +203,37 @@ fn to_activity(r: ActivityRequest, notify: bool) -> Option<Activity> {
         None if notify => Some(Duration::from_secs(5)),
         None => None,
     };
-    Some(Activity {
-        id: truncate(r.id, 64).unwrap_or_else(random_id),
-        title: title.unwrap_or_default(),
-        subtitle: truncate(r.subtitle, 300),
-        caption: None,
-        icon: truncate(r.icon, 32),
-        image: None,
-        color: r.color.filter(|c| is_hex_color(c)),
-        progress,
-        expires_at: duration.map(|d| now_ms() + d.as_millis() as u64),
-        priority: r.priority.unwrap_or(50).clamp(0, 99),
-        // Only web links: an HTTP caller must never make us launch a file or protocol.
-        action: r
-            .action
-            .filter(|a| a.starts_with("https://") || a.starts_with("http://")),
-        style: if r.style.is_some_and(|s| s.eq_ignore_ascii_case("level")) {
-            Style::Level
-        } else {
-            Style::Standard
+    let module = truncate(r.module, 128).filter(|m| {
+        m.chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | ':' | '.'))
+    });
+    Some((
+        Activity {
+            id: truncate(r.id, 64).unwrap_or_else(random_id),
+            title: title.unwrap_or_default(),
+            subtitle: truncate(r.subtitle, 300),
+            caption: None,
+            icon: truncate(r.icon, 32),
+            image: None,
+            color: r.color.filter(|c| is_hex_color(c)),
+            progress,
+            expires_at: duration.map(|d| now_ms() + d.as_millis() as u64),
+            priority: r.priority.unwrap_or(50).clamp(0, 99),
+            // Only web links: an HTTP caller must never make us launch a file or protocol.
+            action: r
+                .action
+                .filter(|a| a.starts_with("https://") || a.starts_with("http://")),
+            style: if r.style.is_some_and(|s| s.eq_ignore_ascii_case("level")) {
+                Style::Level
+            } else {
+                Style::Standard
+            },
+            expand: r.expand.unwrap_or(notify),
+            source: truncate(r.source, 40).unwrap_or_else(|| "api".into()),
+            updated_at: 0,
         },
-        expand: r.expand.unwrap_or(notify),
-        source: truncate(r.source, 40).unwrap_or_else(|| "api".into()),
-        updated_at: 0,
-    })
+        module,
+    ))
 }
 
 fn truncate(value: Option<String>, max: usize) -> Option<String> {
@@ -270,7 +290,7 @@ mod tests {
     #[test]
     fn needs_title_or_progress() {
         assert!(to_activity(ActivityRequest::default(), true).is_none());
-        let a = to_activity(
+        let (a, module) = to_activity(
             ActivityRequest {
                 progress: Some(2.0),
                 ..Default::default()
@@ -280,11 +300,36 @@ mod tests {
         .unwrap();
         assert_eq!(a.progress, Some(1.0));
         assert!(a.expires_at.is_none());
+        assert!(module.is_none());
+    }
+
+    #[test]
+    fn module_must_be_a_plain_id() {
+        let (_, module) = to_activity(
+            ActivityRequest {
+                title: Some("x".into()),
+                module: Some("plugin:demo:tempo".into()),
+                ..Default::default()
+            },
+            true,
+        )
+        .unwrap();
+        assert_eq!(module.as_deref(), Some("plugin:demo:tempo"));
+        let (_, module) = to_activity(
+            ActivityRequest {
+                title: Some("x".into()),
+                module: Some("../../etc".into()),
+                ..Default::default()
+            },
+            true,
+        )
+        .unwrap();
+        assert!(module.is_none());
     }
 
     #[test]
     fn rejects_unsafe_links_and_colors() {
-        let a = to_activity(
+        let (a, _) = to_activity(
             ActivityRequest {
                 title: Some("x".into()),
                 action: Some("file:///C:/Windows/System32/calc.exe".into()),

@@ -743,11 +743,11 @@
     },
     opacity: {
       label: "Island opacity",
-      desc: "How solid the island body is, from 40 to 100 percent. Editable in settings.json.",
+      desc: "How solid the island body is, from 40 to 100 percent.",
     },
     scale: {
       label: "Open island size",
-      desc: "Scale of the open island, from 70 to 120 percent. Editable in settings.json.",
+      desc: "Scale of the open island, from 70 to 120 percent.",
     },
     idleClock: {
       label: "Clock at rest",
@@ -976,6 +976,10 @@
     alerts: {
       label: "Alerts",
       desc: "Warns when the CPU or the memory stays maxed out for 30 seconds, and says which app is behind it.",
+    },
+    networkMb: {
+      label: "Network in MB/s",
+      desc: "Always shows network speed in MB/s. Off scales through B/s, KB/s, MB/s and GB/s.",
     },
   },
 

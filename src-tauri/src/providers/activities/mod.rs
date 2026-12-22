@@ -9,6 +9,7 @@
 
 mod api;
 mod battery;
+mod permission_alert;
 mod bluetooth;
 mod volume;
 
@@ -130,6 +131,14 @@ impl Activities {
         self.publish();
     }
 
+    /// Opens the island on a module's tab (the frontend ignores unknown or
+    /// disabled ids). Used by notifications that aim at a module.
+    pub fn open_module(&self, module_id: &str) {
+        self.0
+            .hub
+            .transient("island://open-module", module_id.to_string());
+    }
+
     pub fn remove(&self, id: &str) -> bool {
         let removed = self.0.items.lock().unwrap().remove(id).is_some();
         if removed {
@@ -218,6 +227,8 @@ impl Provider for ActivitiesProvider {
         let server = activities.clone();
         std::thread::spawn(move || api::serve(server));
 
+        let watcher = activities.clone();
+        std::thread::spawn(move || permission_alert::watch(watcher));
         let watcher = activities.clone();
         std::thread::spawn(move || volume::watch(watcher));
         let watcher = activities.clone();

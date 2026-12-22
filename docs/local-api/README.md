@@ -53,6 +53,7 @@ All optional, but send `title` or `progress`. Send JSON as UTF-8 (`Content-Type:
 | `style` | string | `"level"` for a level bar (like volume) instead of a progress bar |
 | `expand` | boolean | Open the island when it arrives. Default `true` on `/notify`, `false` on `/activity` |
 | `source` | string | Up to 40 characters, shown in `/status`. Default `"api"` |
+| `module` | string | Module tab to open when it expands: a built-in id (e.g. `"music"`, `"monitor"`) or a plugin module (`"plugin:<plugin>:<module>"`). Unknown or disabled ids are ignored. Without it, the notification just peeks as before |
 
 Icons: `bell` `chat` `mail` `call` `download` `upload` `timer` `clock` `calendar` `check` `error` `warning` `info` `code` `sync` `heart` `star` `mic` `camera` `location` `wifi` `bluetooth` `music` `volume` `battery` `charging` `headphones` `folder`.
 

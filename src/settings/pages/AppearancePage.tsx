@@ -44,6 +44,8 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 	// In the taskbar the island is always the pill, whatever is saved.
 	const style = effectiveStyle(values);
 	const taskbar = readSetting(values, placementSettings.placement) === "taskbar";
+	const opacity = Math.min(100, Math.max(40, Number(readSetting(values, appearanceSettings.opacity)) || 100));
+	const scale = Math.min(120, Math.max(70, Number(readSetting(values, appearanceSettings.scale)) || 100));
 	const border = readSetting(values, appearanceSettings.border);
 	const custom = readSetting(values, appearanceSettings.customColors);
 	const thickness = readSetting(values, appearanceSettings.thickness);
@@ -194,11 +196,65 @@ export function AppearancePage({ values }: { values: Record<string, unknown> }) 
 			</Card>
 
 			<Card>
+				<PercentSlider
+					label={t(appearanceSettings.opacity.label)}
+					desc={t("appearance.opacity.desc")}
+					value={opacity}
+					min={40}
+					max={100}
+					onChange={(v) => setSetting(appearanceSettings.opacity, v)}
+				/>
+				<PercentSlider
+					label={t(appearanceSettings.scale.label)}
+					desc={t("appearance.scale.desc")}
+					value={scale}
+					min={70}
+					max={120}
+					onChange={(v) => setSetting(appearanceSettings.scale, v)}
+				/>
+			</Card>
+
+			<Card>
 				<Row as="label" label={t("appearance.hide.label")} desc={t("appearance.hide.desc")}>
 					<Toggle checked={hidden} onChange={(v) => setSetting(ISLAND_HIDDEN_KEY, v)} />
 				</Row>
 			</Card>
 		</>
+	);
+}
+
+/** A percent slider that saves (settings.json) as it moves, so the island previews live. */
+function PercentSlider({
+	label,
+	desc,
+	value,
+	min,
+	max,
+	onChange,
+}: {
+	label: string;
+	desc: string;
+	value: number;
+	min: number;
+	max: number;
+	onChange: (value: number) => void;
+}) {
+	return (
+		<Row label={label} desc={desc}>
+			<span className="flex items-center gap-2.5">
+				<input
+					type="range"
+					className="w-36 accent-(--accent)"
+					min={min}
+					max={max}
+					step={1}
+					value={value}
+					aria-label={label}
+					onChange={(e) => onChange(Number(e.currentTarget.value))}
+				/>
+				<span className="w-10 text-right text-[13px] text-text-dim tabular-nums">{value}%</span>
+			</span>
+		</Row>
 	);
 }
 
