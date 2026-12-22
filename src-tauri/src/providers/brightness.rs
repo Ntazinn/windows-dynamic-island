@@ -114,15 +114,15 @@ fn physical_monitors() -> Vec<Physical> {
             continue;
         }
         for entry in physical {
-            let end = entry
-                .szPhysicalMonitorDescription
+            // Copy out of the packed struct before taking references.
+            let description = entry.szPhysicalMonitorDescription;
+            let end = description
                 .iter()
                 .position(|&c| c == 0)
-                .unwrap_or(entry.szPhysicalMonitorDescription.len());
-            let name =
-                String::from_utf16_lossy(&entry.szPhysicalMonitorDescription[..end])
-                    .trim()
-                    .to_string();
+                .unwrap_or(description.len());
+            let name = String::from_utf16_lossy(&description[..end])
+                .trim()
+                .to_string();
             out.push(Physical {
                 handle: entry.hPhysicalMonitor,
                 name,
@@ -142,11 +142,11 @@ fn read_brightness(monitor: &Physical) -> Option<(u32, u32, u32)> {
             monitor.handle,
             VCP_BRIGHTNESS,
             None,
-            Some(&mut current),
+            &mut current,
             Some(&mut maximum),
         )
     };
-    if !ok.as_bool() || maximum == 0 {
+    if ok == 0 || maximum == 0 {
         return None;
     }
     let percent = (current as u64 * 100 / maximum as u64) as u32;
@@ -178,7 +178,7 @@ fn set_brightness(index: usize, percent: u32) -> bool {
         return false;
     };
     let raw = (percent.min(100) as u64 * maximum as u64 / 100) as u32;
-    unsafe { SetVCPFeature(monitor.handle, VCP_BRIGHTNESS, raw) }.as_bool()
+    unsafe { SetVCPFeature(monitor.handle, VCP_BRIGHTNESS, raw) } != 0
 }
 
 struct Ctx {
