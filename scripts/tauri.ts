@@ -25,7 +25,11 @@ if (capture) {
 
 child.on("close", (code) => {
 	if (capture && code !== 0) {
-		const tail = output.trimEnd().split("\n").slice(-40);
+		const lines = output.split("\n");
+		const interesting = lines.filter((line) =>
+			/error(\[|:)|--> |could not compile|undefined|unresolved|mismatched|expected|cannot find/i.test(line),
+		);
+		const tail = (interesting.length ? interesting : lines).slice(-9);
 		for (const line of tail) {
 			const clean = line.replace(/%/g, "%25").replace(/\r/g, "%0D").trim();
 			if (clean) console.log(`::error::${clean}`);
