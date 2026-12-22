@@ -25,6 +25,7 @@ struct Nvml {
 
 // Only the monitor sampler thread reads the temperature; NVML itself is
 // safe to call from one thread at a time.
+unsafe impl Send for Nvml {}
 unsafe impl Sync for Nvml {}
 
 static NVML: OnceLock<Option<Nvml>> = OnceLock::new();
