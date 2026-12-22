@@ -38,7 +38,7 @@ export function Surface({
 				big && "shadow-[0_26px_60px_-18px_rgba(0,0,0,0.85),inset_0_-1px_0_rgba(255,255,255,0.06)]",
 				flat && "bg-transparent shadow-none transition-[background-color] duration-200 hover:bg-white/8",
 			)}
-			style={windows && !flat ? glowStyle(look) : undefined}
+			style={{ ...(windows && !flat ? glowStyle(look) : undefined), ...(flat ? {} : { backgroundColor: `rgb(0 0 0 / ${look.opacity / 100})` }) }}
 			initial={false}
 			animate={cornerRadius(g, windows)}
 			transition={transition}
