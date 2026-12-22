@@ -711,6 +711,7 @@
       claude: "Claude",
       neon: "Neon",
       mono: "Silver",
+      purple: "Purple",
       custom: "Custom",
     },
     custom: {
@@ -739,6 +740,14 @@
       subtle: "Subtle",
       moderate: "Moderate",
       strong: "Strong",
+    },
+    opacity: {
+      label: "Island opacity",
+      desc: "How solid the island body is, from 40 to 100 percent. Editable in settings.json.",
+    },
+    scale: {
+      label: "Open island size",
+      desc: "Scale of the open island, from 70 to 120 percent. Editable in settings.json.",
     },
     idleClock: {
       label: "Clock at rest",
