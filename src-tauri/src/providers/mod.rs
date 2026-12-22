@@ -10,6 +10,7 @@
 //!   3. add a matching frontend module in `src/modules/<name>/`.
 
 pub mod activities;
+pub mod brightness;
 pub mod antigravity;
 pub mod ask;
 pub mod calendar;
@@ -52,6 +53,7 @@ pub fn registry() -> Vec<Arc<dyn Provider>> {
     vec![
         // First: the others push alerts into it.
         Arc::new(activities::ActivitiesProvider),
+        Arc::new(brightness::BrightnessProvider::default()),
         Arc::new(music::MusicProvider::default()),
         Arc::new(notifications::NotificationsProvider::default()),
         Arc::new(ask::AskProvider::default()),

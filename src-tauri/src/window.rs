@@ -169,8 +169,110 @@ pub fn is_island_covered() -> bool {
 #[tauri::command]
 pub fn is_fullscreen_active(app: AppHandle) -> bool {
     app.get_webview_window(ISLAND_LABEL)
-        .map(|w| fullscreen_app_active(&w))
+        .map(|w| effective_hide(&app, &w))
         .unwrap_or(false)
+}
+
+/// Settings keys for hiding in fullscreen / game mode (frontend:
+/// `behaviorSettings` in `src/core/settings.ts`).
+const HIDE_FULLSCREEN_KEY: &str = "island.hideInFullscreen";
+const GAME_MODE_KEY: &str = "island.gameMode";
+const GAME_MODE_APPS_KEY: &str = "island.gameModeApps";
+const DEFAULT_GAME_APPS: &str = "VALORANT-Win64-Shipping.exe";
+
+fn setting_bool(app: &AppHandle, key: &str, default: bool) -> bool {
+    app.state::<crate::settings::Settings>()
+        .get(key)
+        .and_then(|value| value.as_bool())
+        .unwrap_or(default)
+}
+
+/// Whether the island should be hidden right now: the generic fullscreen
+/// hide, or game mode (a listed game fullscreen on the island's monitor)
+/// even when the generic hide is off. The frontend trusts this answer.
+fn effective_hide(app: &AppHandle, island: &WebviewWindow) -> bool {
+    if setting_bool(app, HIDE_FULLSCREEN_KEY, true) && fullscreen_app_active(island) {
+        return true;
+    }
+    if !setting_bool(app, GAME_MODE_KEY, true) {
+        return false;
+    }
+    let apps = app
+        .state::<crate::settings::Settings>()
+        .get(GAME_MODE_APPS_KEY)
+        .and_then(|value| value.as_str().map(str::to_string))
+        .unwrap_or_else(|| DEFAULT_GAME_APPS.to_string());
+    game_app_fullscreen(island, &apps)
+}
+
+/// A listed game in front, covering the island's monitor. Borderless and
+/// exclusive fullscreen both count; a windowed game does not hide the island.
+#[cfg(windows)]
+fn game_app_fullscreen(island: &WebviewWindow, apps: &str) -> bool {
+    use windows::Win32::Foundation::{HWND, RECT};
+    use windows::Win32::Graphics::Gdi::{
+        GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect};
+
+    let wanted: Vec<String> = apps
+        .split([',', ';'])
+        .map(|name| name.trim().to_lowercase())
+        .filter(|name| !name.is_empty())
+        .collect();
+    if wanted.is_empty() {
+        return false;
+    }
+    unsafe {
+        let fg = GetForegroundWindow();
+        if fg.is_invalid() {
+            return false;
+        }
+        let island_hwnd = island.hwnd().map(|h| h.0).unwrap_or(std::ptr::null_mut());
+        if fg.0 == island_hwnd {
+            return false;
+        }
+        let Some(pid) = crate::providers::process::window_pid(fg) else {
+            return false;
+        };
+        let Some(exe) = crate::providers::process::exe_path(pid) else {
+            return false;
+        };
+        let name = exe
+            .file_name()
+            .map(|n| n.to_string_lossy().to_lowercase())
+            .unwrap_or_default();
+        if !wanted.iter().any(|w| *w == name) {
+            return false;
+        }
+        let fg_monitor = MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST);
+        let island_monitor = MonitorFromWindow(HWND(island_hwnd), MONITOR_DEFAULTTONEAREST);
+        if fg_monitor != island_monitor {
+            return false;
+        }
+        let mut info = MONITORINFO {
+            cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+            ..Default::default()
+        };
+        if !GetMonitorInfoW(fg_monitor, &mut info).as_bool() {
+            return false;
+        }
+        let mut rect = RECT::default();
+        if GetWindowRect(fg, &mut rect).is_err() {
+            return false;
+        }
+        // Covers the monitor (a couple of px of slack for borderless games).
+        let m = info.rcMonitor;
+        rect.left <= m.left + 2
+            && rect.top <= m.top + 2
+            && rect.right >= m.right - 2
+            && rect.bottom >= m.bottom - 2
+    }
+}
+
+#[cfg(not(windows))]
+fn game_app_fullscreen(_: &WebviewWindow, _: &str) -> bool {
+    false
 }
 
 /// Rect in CSS pixels relative to the window's top-left corner.
@@ -213,7 +315,6 @@ pub fn spawn_hit_test(app: AppHandle) {
         let mut ignoring: Option<bool> = None;
         let mut hovering = false;
         let mut fullscreen = false;
-        let mut hide_in_fullscreen = true;
         let mut was_interactive = true;
         let mut tick = 0u32;
         let mut last_fg = 0isize;
@@ -230,12 +331,7 @@ pub fn spawn_hit_test(app: AppHandle) {
             // Fullscreen check is cheaper to run a few times per second.
             let mut fullscreen_left = false;
             if tick.is_multiple_of(12) {
-                hide_in_fullscreen = app
-                    .state::<crate::settings::Settings>()
-                    .get("island.hideInFullscreen")
-                    .and_then(|value| value.as_bool())
-                    .unwrap_or(true);
-                let fs = fullscreen_app_active(&win);
+                let fs = effective_hide(&app, &win);
                 if fs != fullscreen {
                     fullscreen = fs;
                     fullscreen_left = !fs;
@@ -264,7 +360,7 @@ pub fn spawn_hit_test(app: AppHandle) {
             let fg = foreground_window();
             let fg_changed = fg != last_fg;
             last_fg = fg;
-            let island_interactive = !fullscreen || !hide_in_fullscreen;
+            let island_interactive = !fullscreen;
             let interaction_changed = island_interactive != was_interactive;
             was_interactive = island_interactive;
             if island_interactive {

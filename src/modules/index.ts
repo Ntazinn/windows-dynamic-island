@@ -1,6 +1,7 @@
 import type { IslandModule } from "../core/types";
 import { activitiesModule } from "./activities";
 import { aiAgentsModule } from "./ai-agents";
+import { brightnessModule } from "./brightness";
 import { clipboardModule } from "./clipboard";
 import { clockModule } from "./clock";
 import { findModule } from "./find";
@@ -31,6 +32,7 @@ export const modules: IslandModule[] = [
 	githubModule,
 	hydrationModule,
 	monitorModule,
+	brightnessModule,
 	weatherModule,
 	clockModule,
 ];

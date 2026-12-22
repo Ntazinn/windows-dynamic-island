@@ -54,7 +54,11 @@ export function MonitorPanel({ state }: { state: MonitorState | undefined }) {
 			<Tile
 				label={t("monitor.cpu")}
 				value={percent(state.cpu)}
-				detail={t("monitor.threads", { n: state.cores })}
+				detail={
+					state.cpuTemp != null
+						? `${Math.round(state.cpuTemp)}°C · ${t("monitor.threads", { n: state.cores })}`
+						: t("monitor.threads", { n: state.cores })
+				}
 				color={levelColor(state.cpu ?? 0)}
 				chart={<Sparkline values={state.history.cpu} color={levelColor(state.cpu ?? 0)} max={100} />}
 			/>
@@ -75,7 +79,13 @@ export function MonitorPanel({ state }: { state: MonitorState | undefined }) {
 			<Tile
 				label={t("monitor.gpu")}
 				value={percent(state.gpu)}
-				detail={state.gpu == null ? t("monitor.unavailable") : ""}
+				detail={
+					state.gpuTemp != null
+						? `${Math.round(state.gpuTemp)}°C`
+						: state.gpu == null
+							? t("monitor.unavailable")
+							: ""
+				}
 				color={levelColor(state.gpu ?? 0)}
 				chart={<Sparkline values={state.history.gpu} color={levelColor(state.gpu ?? 0)} max={100} />}
 			/>

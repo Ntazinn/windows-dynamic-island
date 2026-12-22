@@ -9,6 +9,9 @@ export interface MonitorState {
 	/** Bytes per second. */
 	down: number | null;
 	up: number | null;
+	/** Celsius; null = no accessible sensor on this machine. */
+	cpuTemp: number | null;
+	gpuTemp: number | null;
 	/** Oldest first, one value per second (percentages, bytes/s for the network). */
 	history: { cpu: number[]; memory: number[]; gpu: number[]; down: number[]; up: number[] };
 	/** Logical processors. */

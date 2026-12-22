@@ -138,6 +138,20 @@ export const behaviorSettings = {
 		description: "settings.hideInFullscreen.desc",
 		default: true,
 	} satisfies SettingDef,
+	/** Game mode: hide while a listed game is fullscreen, even if the generic fullscreen hide is off. */
+	gameMode: {
+		key: "island.gameMode",
+		label: "behavior.gameMode.label",
+		description: "behavior.gameMode.desc",
+		default: true,
+	} satisfies SettingDef,
+	/** Game executables for game mode, comma-separated. Also read by the backend (`window.rs`). */
+	gameModeApps: {
+		key: "island.gameModeApps",
+		label: "behavior.gameModeApps.label",
+		description: "behavior.gameModeApps.desc",
+		default: "VALORANT-Win64-Shipping.exe",
+	} satisfies SettingDef<string>,
 };
 
 /** Before `island.openOn`, a boolean said whether hovering expands the island. */

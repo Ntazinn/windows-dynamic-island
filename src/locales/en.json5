@@ -196,6 +196,14 @@
       leave: "When the pointer leaves",
       clickOutside: "On click outside",
     },
+    gameMode: {
+      label: "Game mode",
+      desc: "Hides the island while a listed game is fullscreen on its monitor, and brings it back when the game closes or leaves fullscreen.",
+    },
+    gameModeApps: {
+      label: "Games",
+      desc: "Executable names, comma-separated.",
+    },
   },
 
   // Modules page of the settings: every module, its tab order and on/off
@@ -981,6 +989,17 @@
       label: "Network in MB/s",
       desc: "Always shows network speed in MB/s. Off scales through B/s, KB/s, MB/s and GB/s.",
     },
+  },
+
+  // Monitor brightness module (DDC/CI)
+  brightness: {
+    title: "Brightness",
+    main: "Main monitor",
+    side: "Side monitor",
+    // {n}: monitor number
+    monitor: "Monitor {n}",
+    loading: "Reading monitors…",
+    hint: "Real monitor brightness over DDC/CI. A monitor that refuses it stays disabled.",
   },
 
   // Clock module

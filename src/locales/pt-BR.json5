@@ -180,6 +180,14 @@
       leave: "Quando o mouse sai",
       clickOutside: "Ao clicar fora",
     },
+    gameMode: {
+      label: "Modo jogo",
+      desc: "Esconde a ilha enquanto um jogo da lista está em tela cheia no monitor dela, e traz de volta quando o jogo fecha ou sai da tela cheia.",
+    },
+    gameModeApps: {
+      label: "Jogos",
+      desc: "Nomes dos executáveis, separados por vírgula.",
+    },
   },
 
   modules: {
@@ -916,6 +924,15 @@
       label: "Rede em MB/s",
       desc: "Mostra a velocidade da rede sempre em MB/s. Desligado, escala por B/s, KB/s, MB/s e GB/s.",
     },
+  },
+
+  brightness: {
+    title: "Brilho",
+    main: "Monitor principal",
+    side: "Monitor secundário",
+    monitor: "Monitor {n}",
+    loading: "Lendo os monitores…",
+    hint: "Brilho real do monitor via DDC/CI. Monitor que recusar fica desativado.",
   },
 
   clock: {

@@ -74,7 +74,8 @@ export function useIslandController(modules: IslandModule[]) {
 	const forceExpanded = forcedId !== null;
 	const mode = islandMode({
 		swallowed: settings[ISLAND_HIDDEN_KEY] === true,
-		hidden: fullscreen && readSetting(settings, behaviorSettings.hideInFullscreen),
+		// The backend already applied the fullscreen / game-mode settings.
+		hidden: fullscreen,
 		expanded: hover.open,
 		alert: alertId !== null,
 		forceExpanded,

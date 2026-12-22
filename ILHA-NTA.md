@@ -19,6 +19,18 @@ Fork de trabalho da Dynamic Island for Windows (GPL-3.0-or-later).
 - Rede do monitor do sistema sempre em MB/s por padrao
   (`monitor.networkMb`, ligado; desligar volta a escalar B/s, KB/s, MB/s, GB/s).
   O ajuste fica nas configuracoes do modulo Monitor do sistema.
+- Temperaturas no monitor do sistema quando ha sensor acessivel sem
+  driver/admin: GPU via NVML do driver NVIDIA ja instalado; CPU pela zona
+  termica ACPI que o Windows expoe (muitos desktops nao tem, e o sensor
+  interno da CPU exige driver/admin, entao pode ficar sem numero).
+- Brilho real via DDC/CI: modulo nativo Brilho com um slider por monitor
+  fisico (principal primeiro); monitor que recusar DDC/CI fica desativado.
+  Os valores reais tambem vao para `Documentos\IlhaNta\brightness-state.json`
+  (`{"main": 80, "side": 60}`) para o painel do plugin mostrar.
+- Modo jogo (Configuracoes > Comportamento, ligado por padrao): esconde a
+  ilha enquanto um jogo da lista editavel de executaveis esta em tela cheia
+  no monitor dela e traz de volta quando fecha/sai da tela cheia. Padrao:
+  `VALORANT-Win64-Shipping.exe`. Vale mesmo com o ocultar generico desligado.
 - Notify mirando modulo: `POST /notify` (e `/activity`) da API local aceita
   o campo opcional `module` com o id da aba a abrir ao expandir — id nativo
   (ex.: `"monitor"`, `"music"`) ou de plugin (`"plugin:<plugin>:<modulo>"`).

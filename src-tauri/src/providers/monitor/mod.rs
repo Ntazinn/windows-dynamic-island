@@ -7,6 +7,7 @@
 //! the panel is open or the side bubble is on, so the island doesn't redraw
 //! every second for nothing.
 
+mod nvml;
 mod pdh;
 
 use std::collections::{HashMap, VecDeque};
@@ -69,6 +70,9 @@ struct Sample {
     /// Bytes per second.
     down: Option<f64>,
     up: Option<f64>,
+    /// Celsius, when a sensor answers (see `cpu_temperature` / `nvml`).
+    cpu_temp: Option<f32>,
+    gpu_temp: Option<f32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Default)]
@@ -90,6 +94,9 @@ struct MonitorState {
     memory_total: Option<u64>,
     down: Option<f64>,
     up: Option<f64>,
+    /// Celsius; `None` = no accessible sensor on this machine.
+    cpu_temp: Option<f32>,
+    gpu_temp: Option<f32>,
     /// Oldest first, one value per second.
     history: History,
     cores: usize,
@@ -101,6 +108,7 @@ struct Sampler {
     gpu: Option<Counter>,
     down: Option<Counter>,
     up: Option<Counter>,
+    thermal: Option<Counter>,
 }
 
 impl Sampler {
@@ -113,6 +121,9 @@ impl Sampler {
         let gpu = query.add(r"\GPU Engine(*)\Utilization Percentage");
         let down = query.add(r"\Network Interface(*)\Bytes Received/sec");
         let up = query.add(r"\Network Interface(*)\Bytes Sent/sec");
+        // ACPI thermal zones: the only CPU-ish temperature Windows exposes
+        // without a driver or admin rights, and many desktops have none.
+        let thermal = query.add(r"\Thermal Zone Information(*)\Temperature");
         query.collect();
         Some(Sampler {
             query,
@@ -120,6 +131,7 @@ impl Sampler {
             gpu,
             down,
             up,
+            thermal,
         })
     }
 
@@ -139,8 +151,29 @@ impl Sampler {
             memory: memory(),
             down: self.down.as_ref().map(|c| network_total(&c.values())),
             up: self.up.as_ref().map(|c| network_total(&c.values())),
+            cpu_temp: self
+                .thermal
+                .as_ref()
+                .and_then(|c| cpu_temperature(&c.values())),
+            gpu_temp: nvml::gpu_temperature_c(),
         }
     }
+}
+
+/// Hottest ACPI thermal zone in Celsius. The counter reports Kelvin;
+/// zones that answer with implausible values (a common desktop stub)
+/// are dropped, so the panel shows nothing rather than a made-up number.
+/// This is a board/ACPI zone, not the CPU die sensor: that one needs a
+/// kernel driver or admin rights, which this app does not ask for.
+fn cpu_temperature(instances: &[(String, f64)]) -> Option<f32> {
+    instances
+        .iter()
+        .map(|(_, v)| if *v > 200.0 { v - 273.15 } else { *v })
+        .filter(|c| (5.0..=115.0).contains(c))
+        .fold(None, |best: Option<f64>, c| {
+            Some(best.map_or(c, |b| b.max(c)))
+        })
+        .map(round)
 }
 
 fn round(v: f64) -> f32 {
@@ -365,6 +398,8 @@ fn snapshot(history: &VecDeque<Sample>, cores: usize) -> MonitorState {
         memory_total: last.memory.map(|m| m.1),
         down: last.down,
         up: last.up,
+        cpu_temp: last.cpu_temp,
+        gpu_temp: last.gpu_temp,
         history: History {
             cpu: history.iter().map(|s| s.cpu.unwrap_or(0.0)).collect(),
             memory: history
@@ -497,6 +532,16 @@ mod tests {
             ])),
             Some(100.0)
         );
+    }
+
+    #[test]
+    fn cpu_temperature_converts_kelvin_and_drops_stubs() {
+        assert_eq!(
+            cpu_temperature(&named(&[("zone0", 303.15), ("zone1", 313.15)])),
+            Some(40.0)
+        );
+        assert_eq!(cpu_temperature(&named(&[("zone0", 0.0)])), None);
+        assert_eq!(cpu_temperature(&[]), None);
     }
 
     #[test]
