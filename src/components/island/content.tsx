@@ -1,3 +1,4 @@
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Appearance } from "../../core/appearance";
 import { cn } from "../../core/cn";
@@ -53,16 +54,40 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 					onPin={ctl.setPinned}
 				/>
 			));
+		// Dual navigation: the bottom/top tabs stay for jumping straight to a
+		// far module, and side arrows step to the neighbouring module in the
+		// same visual order, cyclically. The arrows live in the app shell, so
+		// they work in every module, native and plugin alike.
+		const tabIds = ctl.tabs.map((e) => e.module.id);
+		const currentIndex = tabIds.indexOf(ctl.barTab ?? "");
+		const step = (delta: number) => {
+			if (tabIds.length < 2) return;
+			const from = currentIndex >= 0 ? currentIndex : 0;
+			ctl.setTab(tabIds[(from + delta + tabIds.length) % tabIds.length]);
+		};
+		const arrowClass =
+			"absolute top-1/2 z-10 grid h-8 w-5 -translate-y-1/2 place-items-center rounded-full text-white/35 transition hover:bg-white/10 hover:text-white/90";
+		const arrows = mode === "expanded" && !ctl.launcher && tabIds.length > 1 && (
+			<>
+				<button type="button" aria-label="Previous module" className={cn(arrowClass, "left-0.5")} onClick={() => step(-1)}>
+					<ChevronLeftIcon size={16} />
+				</button>
+				<button type="button" aria-label="Next module" className={cn(arrowClass, "right-0.5")} onClick={() => step(1)}>
+					<ChevronRightIcon size={16} />
+				</button>
+			</>
+		);
 		return {
 			key: ctl.launcher ? `big:${LAUNCHER}` : `big:${focused?.module.id}`,
 			node: (
 				<div
 					className={cn(
-						"flex h-full flex-col px-5 pt-3.5 pb-4.5",
+						"relative flex h-full flex-col px-6 pt-3.5 pb-4.5",
 						v.tabsAtBottom && "pb-2",
 						look.pageDots && mode === "expanded" && "pb-1.5",
 					)}
 				>
+					{arrows}
 					{!v.tabsAtBottom && tabs}
 					<div className="min-h-0 flex-1">
 						{ctl.launcher ? <Launcher entries={ctl.entries} onSelect={ctl.setTab} /> : focused?.view.expanded}
