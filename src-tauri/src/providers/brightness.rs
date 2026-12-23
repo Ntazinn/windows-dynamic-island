@@ -147,7 +147,7 @@ fn read_brightness(monitor: &Physical) -> Option<(u32, u32, u32)> {
             Some(&mut maximum),
         )
     };
-    if !ok.as_bool() || maximum == 0 {
+    if ok == 0 || maximum == 0 {
         return None;
     }
     let percent = (current as u64 * 100 / maximum as u64) as u32;
@@ -179,7 +179,7 @@ fn set_brightness(index: usize, percent: u32) -> bool {
         return false;
     };
     let raw = (percent.min(100) as u64 * maximum as u64 / 100) as u32;
-    unsafe { SetVCPFeature(monitor.handle, VCP_BRIGHTNESS, raw) }.as_bool()
+    (unsafe { SetVCPFeature(monitor.handle, VCP_BRIGHTNESS, raw) }) != 0
 }
 
 struct Ctx {
