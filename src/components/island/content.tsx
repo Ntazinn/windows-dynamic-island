@@ -37,8 +37,9 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 	}
 
 	if ((mode === "expanded" || mode === "peek") && (focused || ctl.launcher)) {
+		// The tab bar is part of dual navigation: it shows whenever the island
+		// is open (expanded or peek), in every module.
 		const tabs =
-			mode === "expanded" &&
 			(look.pageDots ? (
 				<PageDots entries={ctl.tabs} current={ctl.barTab} onSelect={ctl.setTab} transition={v.shellSpring} />
 			) : (
@@ -67,7 +68,7 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 		};
 		const arrowClass =
 			"absolute top-1/2 z-10 grid h-8 w-5 -translate-y-1/2 place-items-center rounded-full text-white/35 transition hover:bg-white/10 hover:text-white/90";
-		const arrows = mode === "expanded" && !ctl.launcher && tabIds.length > 1 && (
+		const arrows = !ctl.launcher && tabIds.length > 1 && (
 			<>
 				<button type="button" aria-label="Previous module" className={cn(arrowClass, "left-0.5")} onClick={() => step(-1)}>
 					<ChevronLeftIcon size={16} />
@@ -84,15 +85,17 @@ export function islandContent(ctl: IslandController, look: Appearance, v: Varian
 					className={cn(
 						"relative flex h-full flex-col px-6 pt-3.5 pb-4.5",
 						v.tabsAtBottom && "pb-2",
-						look.pageDots && mode === "expanded" && "pb-1.5",
+						look.pageDots && "pb-1.5",
 					)}
 				>
 					{arrows}
-					{!v.tabsAtBottom && tabs}
-					<div className="min-h-0 flex-1">
+					{/* Tabs never shrink or get covered: module content is clipped
+					    to its own area instead of spilling over the tab bar. */}
+					{!v.tabsAtBottom && <div className="relative z-20 shrink-0">{tabs}</div>}
+					<div className="min-h-0 flex-1 overflow-hidden">
 						{ctl.launcher ? <Launcher entries={ctl.entries} onSelect={ctl.setTab} /> : focused?.view.expanded}
 					</div>
-					{v.tabsAtBottom && tabs}
+					{v.tabsAtBottom && <div className="relative z-20 shrink-0">{tabs}</div>}
 				</div>
 			),
 		};

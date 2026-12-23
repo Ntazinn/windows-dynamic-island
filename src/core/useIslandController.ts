@@ -132,6 +132,9 @@ export function useIslandController(modules: IslandModule[]) {
 	const enabled = (id: string) => entries.some((e) => e.module.id === id);
 	useTauriEvent("island://find", () => enabled("find") && expand("find"));
 	useTauriEvent<string>("island://open-module", (id) => enabled(id) && expand(id));
+	// Agent command file: collapse / pin without touching the mouse.
+	useTauriEvent("island://collapse", () => collapse());
+	useTauriEvent<boolean>("island://pin", (v) => hover.setPin(v));
 	const onPointer = useCallback(
 		(inside: boolean) => {
 			reveal.onPointer(inside);
@@ -293,19 +296,14 @@ export function islandMode(s: {
 }
 
 /**
- * Tab bar: the pinned modules that aren't hidden (empty), those pinned "even
- * when empty", any busy one, and the focused one. Everything enabled is in the
- * launcher.
+ * Tab bar: every enabled module, always. Dual navigation (bottom tabs plus
+ * side arrows) only works if switching targets never disappear depending on
+ * which module is open, whether it is busy, or whether it was pinned; the
+ * bar already windows/clips when there are more tabs than fit. Pages of
+ * another tab (`partOf`) still light up their host instead of duplicating.
  */
-function tabBar(entries: ModuleEntry[], settings: Settings, focusedId: string | null) {
-	const pinned = readSetting(settings, layoutSettings.pinned);
-	const pinnedAlways = readSetting(settings, layoutSettings.pinnedAlways);
-	return entries.filter(
-		(e) =>
-			e.module.id === focusedId ||
-			(!e.view.partOf && pinnedAlways.includes(e.module.id)) ||
-			(!e.view.hidden && !e.view.partOf && (pinned.includes(e.module.id) || e.view.active)),
-	);
+function tabBar(entries: ModuleEntry[], _settings: Settings, _focusedId: string | null) {
+	return entries.filter((e) => !e.view.partOf);
 }
 
 /** Mouse wheel over the open island flips through the tabs. */

@@ -7,7 +7,7 @@
 //! percent) so a local plugin panel that only reads files can show the
 //! real values. The plugin cannot set brightness; this provider can.
 
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use serde::Serialize;
 use serde_json::Value;
@@ -223,6 +223,24 @@ impl Ctx {
     }
 }
 
+static CTX: OnceLock<Arc<Ctx>> = OnceLock::new();
+
+/// Set brightness from the agent command file (`command_file.rs`), then
+/// re-read and publish the real values like the panel sliders do.
+pub fn command_set(main: Option<u32>, side: Option<u32>) -> Result<(), String> {
+    for (index, value) in [(0, main), (1, side)] {
+        if let Some(value) = value {
+            if !set_brightness(index, value) {
+                return Err(format!("brightness: monitor {index} refused DDC/CI"));
+            }
+        }
+    }
+    if let Some(ctx) = CTX.get() {
+        ctx.refresh();
+    }
+    Ok(())
+}
+
 #[derive(Default)]
 pub struct BrightnessProvider {
     ctx: Mutex<Option<Arc<Ctx>>>,
@@ -239,6 +257,7 @@ impl Provider for BrightnessProvider {
             state: Mutex::default(),
         });
         *self.ctx.lock().unwrap() = Some(ctx.clone());
+        let _ = CTX.set(ctx.clone());
         // DDC/CI can be slow: first read off the startup path.
         std::thread::spawn(move || ctx.refresh());
     }

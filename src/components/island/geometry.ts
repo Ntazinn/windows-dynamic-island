@@ -149,7 +149,8 @@ export function geometry(
 		case "peek":
 		case "expanded": {
 			const size = bigSize ?? v.expanded;
-			const extra = mode === "expanded" ? v.tabBar : 0;
+			// Tab bar shows in peek too (dual navigation), so reserve its height.
+			const extra = v.tabBar;
 			return { ...v.expanded, width: size.width, height: Math.min(size.height + extra, MAX_HEIGHT) };
 		}
 	}

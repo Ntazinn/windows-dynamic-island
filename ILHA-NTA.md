@@ -56,3 +56,24 @@ Fork de trabalho da Dynamic Island for Windows (GPL-3.0-or-later).
   (padrao 120, entre 10 e 3600); `title`, `subtitle` e `caption` tambem.
   O alerta nao tem botao nem acao e nada e escrito de volta no arquivo:
   aprovar continua sendo no cartao oficial de permissao.
+
+- Canal de comando do agente (controle em segundo plano, sem mouse/painel):
+  escrever `Documentos\IlhaNta\island-command.json` com um `id` novo a cada
+  comando (reescrever o mesmo id/conteudo nao reaplica). Campos opcionais:
+  `brightness` (`{"main":50,"side":50}`, DDC/CI), `opacity` (40-100),
+  `scale` (70-120), `module` (id da aba a abrir), `gameMode`, `hidden`,
+  `pinned`, `collapse`, `autostart`, `notify`
+  (`title`/`subtitle`/`caption`/`seconds`/`module`), `permissionAlert`
+  (so aviso, nunca aprova), `media` (`action`: `play`/`pause`/`toggle`/
+  `next`/`previous` pela sessao de midia do Windows; `volume` 0-100 e
+  `muted`, com `volumeTarget` `system` ou `app`) e `settings` (mapa
+  generico de qualquer chave de ajuste da ilha). Alias so de brilho:
+  `brightness-command.json` com `{"main":50,"side":50}`. A ilha escreve
+  `Documentos\IlhaNta\island-state.json` com os valores atuais (brilho,
+  opacidade, tamanho, modo jogo, modulos ligados, sessao de midia/volume)
+  e o resultado do ultimo comando, para conferir sem presumir. Comando
+  antigo ja presente na abertura do app nao dispara de novo.
+- Abas sempre visiveis com a ilha aberta: a barra inferior mostra todos os
+  modulos ligados em qualquer modulo (antes so fixados/ocupados/o aberto
+  apareciam, e os outros sumiam dependendo do modulo), inclusive no peek,
+  e o conteudo do modulo e recortado na area dele sem cobrir as abas.

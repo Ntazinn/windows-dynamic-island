@@ -17,6 +17,7 @@
 // Additional terms under GPLv3 section 7(b) apply: see the NOTICE file.
 
 mod autostart;
+mod command_file;
 mod dialog;
 mod display;
 mod file_drop;
@@ -101,6 +102,8 @@ pub fn run() {
             for provider in &providers {
                 provider.clone().start(hub.clone());
             }
+            // Agent command file (Documents/IlhaNta/island-command.json).
+            command_file::spawn(handle.clone(), hub.clone());
             app.manage(hub);
             app.manage(Providers(providers));
             // After the hub: backends read providers from their first run.
