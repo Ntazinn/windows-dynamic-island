@@ -228,17 +228,35 @@ static CTX: OnceLock<Arc<Ctx>> = OnceLock::new();
 /// Set brightness from the agent command file (`command_file.rs`), then
 /// re-read and publish the real values like the panel sliders do.
 pub fn command_set(main: Option<u32>, side: Option<u32>) -> Result<(), String> {
+    // DDC/CI occasionally refuses a single set (seen live on the primary
+    // monitor) and accepts the retry; try each monitor a few times and
+    // still attempt the other one when the first fails.
+    let mut errors = Vec::new();
     for (index, value) in [(0, main), (1, side)] {
         if let Some(value) = value {
-            if !set_brightness(index, value) {
-                return Err(format!("brightness: monitor {index} refused DDC/CI"));
+            let mut done = false;
+            for attempt in 0..3 {
+                if attempt > 0 {
+                    std::thread::sleep(std::time::Duration::from_millis(350));
+                }
+                if set_brightness(index, value) {
+                    done = true;
+                    break;
+                }
+            }
+            if !done {
+                errors.push(format!("brightness: monitor {index} refused DDC/CI"));
             }
         }
     }
     if let Some(ctx) = CTX.get() {
         ctx.refresh();
     }
-    Ok(())
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors.join("; "))
+    }
 }
 
 #[derive(Default)]
