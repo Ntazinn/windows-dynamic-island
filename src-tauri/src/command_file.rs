@@ -201,10 +201,13 @@ fn apply(app: &AppHandle, hub: &Arc<Hub>, dir: &PathBuf, cmd: &Value) -> Value {
                     title: clean(&notify["title"], 120).unwrap_or_default(),
                     subtitle: clean(&notify["subtitle"], 300),
                     caption: clean(&notify["caption"], 40),
-                    icon: clean(&notify["icon"], 32),
+                    icon: clean(&notify["icon"], 32).or_else(|| Some("bell".into())),
                     image: None,
+                    // Ordinary notifications keep the island purple; amber
+                    // is reserved for permission alerts.
                     color: clean(&notify["color"], 16)
-                        .filter(|c| c.starts_with('#') && c[1..].chars().all(|ch| ch.is_ascii_hexdigit())),
+                        .filter(|c| c.starts_with('#') && c[1..].chars().all(|ch| ch.is_ascii_hexdigit()))
+                        .or_else(|| Some("#A855F7".into())),
                     progress: notify["progress"].as_f64().filter(|p| p.is_finite()).map(|p| p.clamp(0.0, 1.0)),
                     expires_at: Some(now_ms() + seconds * 1000),
                     priority: 80,

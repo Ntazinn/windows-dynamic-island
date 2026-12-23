@@ -77,3 +77,7 @@ Fork de trabalho da Dynamic Island for Windows (GPL-3.0-or-later).
   modulos ligados em qualquer modulo (antes so fixados/ocupados/o aberto
   apareciam, e os outros sumiam dependendo do modulo), inclusive no peek,
   e o conteudo do modulo e recortado na area dele sem cobrir as abas.
+- Notificacao comum x permissao: permissao aguardando e ambar/laranja, com
+  icone de cadeado, selo "PERMISSÃO AGUARDANDO" e borda brilhante; a
+  notificacao comum fica no roxo padrao com sino. Da para diferenciar de
+  olhar, sem ler.

@@ -88,7 +88,8 @@ pub fn watch(activities: Activities) {
         let subtitle = clean(alert.subtitle, 300).unwrap_or_else(|| {
             "Approve in the official permission card. The island only alerts.".into()
         });
-        let caption = clean(alert.caption, 40);
+        // Always labelled, so it never reads as an ordinary notification.
+        let caption = clean(alert.caption, 40).or_else(|| Some("PERMISSÃO AGUARDANDO".into()));
         let seconds = alert.seconds.unwrap_or(DEFAULT_SECONDS).clamp(10, 3600);
         let key = format!(
             "{}\u{1f}{title}\u{1f}{subtitle}\u{1f}{}\u{1f}{seconds}",
@@ -104,9 +105,10 @@ pub fn watch(activities: Activities) {
             title,
             subtitle: Some(subtitle),
             caption,
-            icon: Some("warning".into()),
+            icon: Some("lock".into()),
             image: None,
-            color: Some("#A855F7".into()),
+            // Amber, not the island purple: permission != ordinary notification.
+            color: Some("#FF9F0A".into()),
             progress: None,
             expires_at: Some(now_ms() + seconds * 1000),
             priority: 90,

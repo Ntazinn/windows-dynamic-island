@@ -23,6 +23,8 @@ const GLYPHS: Record<string, number> = {
 	check: 0xe73e,
 	error: 0xe783,
 	warning: 0xe7ba,
+	lock: 0xe72e,
+	shield: 0xea18,
 	info: 0xe946,
 	code: 0xe943,
 	sync: 0xe895,

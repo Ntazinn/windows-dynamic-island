@@ -20,11 +20,15 @@ export function ActivityCard({ activity: a, compact = false }: { activity: Activ
 	const open = useOpenActivity();
 	const color = a.color ?? "#ffffff";
 	const clickable = !!a.action || a.source === "ask";
+	const permission = a.source === "permission";
 	return (
 		<div
 			className={cn(
 				"relative flex items-start gap-3.5 rounded-[14px] px-1 py-1.5",
 				compact && "items-center gap-3 px-2",
+				// Permission waiting: amber frame/tint, unlike the purple
+				// ordinary notifications, so it reads at a glance.
+				permission && "border border-[#FF9F0A]/70 bg-[#FF9F0A]/12 px-2.5 shadow-[0_0_18px_rgba(255,159,10,0.25)]",
 				clickable && "cursor-pointer hover:bg-white/5",
 			)}
 			onClick={(e) => {
@@ -35,7 +39,16 @@ export function ActivityCard({ activity: a, compact = false }: { activity: Activ
 		>
 			<Badge icon={a.icon} image={a.image} color={color} size={compact ? 34 : 46} />
 			<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-				{a.caption && <span className="text-[11.5px] font-semibold text-text-faint">{a.caption}</span>}
+				{a.caption && (
+					<span
+						className={cn(
+							"text-[11.5px] font-semibold text-text-faint",
+							permission && "w-fit rounded-full bg-[#FF9F0A] px-2 py-0.5 text-[10px] font-bold tracking-wide text-black",
+						)}
+					>
+						{a.caption}
+					</span>
+				)}
 				<span className={cn("truncate text-[15px] font-[650]", compact && "text-[13.5px]")}>{a.title || " "}</span>
 				{a.subtitle && (
 					<span className={cn("line-clamp-2 text-[13px]/[1.35] text-text-dim", compact && "line-clamp-1 text-[12px]")}>
